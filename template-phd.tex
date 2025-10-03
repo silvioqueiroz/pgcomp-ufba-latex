@@ -30,15 +30,15 @@
 %% Preambulo:
 \usepackage[T1]{fontenc} %muda a codificação da fonte, tornando possível copiar textos com acentos no arquivo de saída, pdf.
 \usepackage{lmodern} %usado com [T1], tornará as fontes com contornos de alta qualidade para as três famílias de fontes LaTeX.
-\usepackage[utf8]{inputenc} 
-\usepackage[brazil]{babel} 
+\usepackage[utf8]{inputenc} %permite a escrita direta de acentos sem macros (e.g., "á" ao invés de "\'a").
+\usepackage[brazil]{babel} %traduz palavras reservadas (e.g., \chapter, \section, etc.) e é responsável pela hifenização das palavras.
 \usepackage{hyphenat} %Hyphenation rules
 \hyphenation{mate-mática recu-perar}
 %
 \usepackage{graphicx}
 \usepackage{lipsum}
 %\usepackage{hyphenat}
-%\usepackage[usenames, dvipsnames, table]{color}
+\usepackage[usenames, dvipsnames, table]{xcolor}
 \usepackage{booktabs}
 \usepackage{pifont}
 \usepackage{multirow}
@@ -48,14 +48,9 @@
 %\usepackage[FIGTOPCAP]{subfigure}
 \usepackage[FIGBOTCAP]{subfigure} %adiciona a legenda das subfiguras abaixo delas.
 \usepackage[printonlyused, withpage]{acronym} %adiciona lista de acrônimos.
-
-%%%%%%%%%%%%%%%%%%%%%
-% Pacotes que inclui.
-%%%%%%%%%%%%%%%%%%%%%
-
 \usepackage{tabularx} %usado em tabelas para quebra de linha automática.
 \usepackage{algpseudocode} %para pseudo-codigo.
-\usepackage[portuguese,linesnumbered,ruled,vlined]{algorithm2e}
+\usepackage[portuguese,linesnumbered,ruled,vlined]{algorithm2e} % ambiente de algoritmo
 \usepackage{fancybox} %para caixa de texto.
 
 % for comments while writing.
@@ -113,6 +108,54 @@
 %% Inicio do documento
 \begin{document}
 
+%%%%%%%%%%%%%%%%%
+%% Definições da Capa
+%%%%%%%%%%%%%%%%%
+% Tipo do documento (apresentado na lombada)
+%\covertype{DSC} % preenche automatico na classe
+% Codigo da defesa (Numero da Ata da defesa - fornecido pelo CEAPG-IC)
+% e.g. \covercode{000}
+\covercode{XXX}
+% Mes da defesa
+% e.g. \covermonth{Abril}
+\covermonth{Month}
+% Ano da defesa
+% e.g. \coveryear{2023}
+%\coveryear{YYYY} % preenche automatico a partir do \defenseyear
+% Tipo do documento (por extenso)
+%\coverdocumenttype{Disserta\c{c}\~{a}o de Mestrado}
+% Titulo da dissertacao
+% preenche automatico a partir do \title
+%\covertitle{T\'{\i}tulo da Disserta\c{c}\~{a}o ou Tese}
+% Nome do discente (preenche automatico a partir do \author)
+%\coverauthor{Nome Completo do AUTOR}
+% Resumo ou Abstract (idioma principal usada no documento)
+% e.g. \coverabstract{TEXTO DO ABSTRACT/RESUMO}
+\coverabstract{COLOQUE O RESUMO EM INGL\^{E}S/PORTUGU\^{E}S}
+% Palavras-chave/keyword do abstract/resumo (idioma principal)
+% e.g. \coverkeywords{Palavra, Palavra, etc.}
+% e.g. \coverkeywords{Word, Word, etc.}
+\coverkeywords{PALAVRAS-CHAVE EM PORTUGU\^{E}S/INGL\^{E}S}
+% Nota: Caso o titulo da tese ou dissertacao, nome do autor
+% e/ou resumo ultrapassem o limite, sera aceito a redução do
+% tamanho da fonte.
+% APENAS estes campos podem ter o tamanho alterado.
+%
+% Modifica a fonte do titulo na frente
+% e.g. \coverfronttitlesize{32}
+% Modifica a fonte do titulo na lombada
+% e.g. \coverspinetitlesize{11}
+% Modifica a fonte do autor na frente
+% e.g. \coverfrontauthorsize{24}
+% Modifica a fonte do autor na lombada
+% e.g. \coverspineauthorsize{11}
+% Modifica a fonte do resumo/abstract e palavras-chaves/keywords
+% e.g. \coverbacktextsize{10}
+
+%% Adicionar a capa estilizada do pgcomp
+\pgcompcover
+
+%% Folha de rosto
 \pgcompfrontpage
 
 %% Parte pre-textual
@@ -130,13 +173,17 @@
 \catalogtype{Disserta\c{c}\~{a}o (Mestrado)} % e.g. ou ``Tese (Doutorado)''
 
 \catalogtopics{1. Primeira palavra-chave. 2. Segunda palavra-chave. 3. Terceira palavra-chave} % Listar palavras-chave do trabalho para a FICHA CATALOGRAFICA}, por exemplo, ``1. Complexidade Estrutural. 2. Qualidade de Software 3. Engenharia de Software''
-\catalogcdd{XXX.XX} % e.g.  XXX.XX (número nesse formato serah dado pela biblioteca)
+\catalogcutter{XXXX} % e.g.  XXXX (código cutter refere-se ao sobrenome do autor dado pela biblioteca)
+%\catalogcdd{XXX.XX} % e.g.  XXX.XX (número nesse formato serah dado pela biblioteca, apenas descomentar se for fornecido)
 \catalogcdu{XXX.XX.XXX} % e.g.  XXX.XX.XXX (idem) 
 \catalogingsheet
 
 %%%%%%%%%%%%%%%%%%%%%
 % Termo de aprovacaoo
 %%%%%%%%%%%%%%%%%%%%%
+
+% Adiciona o termo de aprovacao a partir de um arquivo
+%\approvaldocument{approvalsheet.pdf}
 
 \approvalsheet{Salvador, DIA de MES de ANO}{
    \comittemember{Profa. Dra. Professora 1}{Universidade XYZ}
@@ -211,16 +258,14 @@ PALAVRAS-CHAVE EM INGL\^{E}S.
 % Comente para ocultar
 \listoftables
 
-
-\chapter*{Lista de Siglas}
-
+% Lista de Siglas
+\abbreviations
 % Sintaxe da lista de acordo com a documentação do pacote `acronym'
 % documentação: http://mirror.unl.edu/ctan/macros/latex/contrib/acronym/acronym.pdf
 \begin{acronym}[PGCOMP]
     \acro{PGCOMP}{Programa de Pós-Graduação em Ciência da Computação}
     \acro{CNPq}{Conselho Nacional de Desenvolvimento Científico e Tecnológico}
 \end{acronym}
-
 
 %% Parte textual
 \mainmatter
@@ -272,6 +317,9 @@ Livro \cite{demeyer2008} e  livro \cite{raymond1999}.
 A numera\c{c}\~{a}o de figuras \'{e} sequencial, dentro do cap\'{\i}tulo. Ver Figura \ref{default-regular1} e Figura \ref{default-regular2}.
 
 A numera\c{c}\~{a}o de tabelas \'{e} sequencial, dentro do cap\'{\i}tulo. Ver Tabela \ref{default-table1} e Tabela \ref{default-table2}.
+
+A numera\c{c}\~{a}o de algoritmos \'{e} sequencial, dentro do cap\'{\i}tulo.
+Ver Algoritmo \ref{alg:default-algo1}.
 
 
 \section{Exemplos de Figura}
@@ -325,6 +373,26 @@ elemento 31 & elemento 32 & elemento 33\\
 \end{center}
 \label{default-table2}
 \end{table}%
+
+
+\begin{algorithm}[H]
+\caption{Exemplo de algoritmo para encontra o enésimo número da sequência de Fibonacci}
+\label{alg:default-algo1}
+\KwData{$n \geq 0$ -- a posição do na sequência do número desejado}
+\KwResult{$F_n$ -- o enésimo número da sequência}
+$i \gets 0$\;
+$j \gets 1$\;
+
+\uIf(\tcc*[f]{Comentário do caso base $F_0$}){$n$ == 0}{\Return $0$}
+
+\For(\tcc*[f]{Comentário dos casos $F_1, F_2,F_3,...$}){$k = 1, \dots, n$}{
+    $F_k \gets i + j$\;
+    $i \gets j$\;
+    $j \gets F_k$\;
+}
+
+\Return $j$\;
+\end{algorithm}
 
 \xchapter{Outro cap\'{\i}tulo}{} %sem preambulo
 \lipsum

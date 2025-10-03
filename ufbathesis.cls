@@ -48,7 +48,7 @@
 
 \DeclareOption{scr}{%
   \let\@scr=1%
-  \PassOptionsToClass{dvipdfm}{book}}
+  \PassOptionsToPackage{dvipdfm}{color}}
 
 \DeclareOption{bsc}{%
   \let\@degreetype=0}
@@ -102,17 +102,23 @@
 \if\@scr1
   \RequirePackage[dvips]{graphicx}
   \RequirePackage[dvips,usenames]{color}
+  \RequirePackage[usenames, dvipsnames, table]{xcolor}
   \RequirePackage{hyperref}
   \hypersetup{colorlinks=true,
             linkcolor=black,
             urlcolor=black,
             citecolor=black}
+  \PassOptionsToPackage{media=scr}{ufbacover}
 \fi
 \RequirePackage[alf]{abntex2cite}
 \RequirePackage{lastpage}
 \RequirePackage[top=3cm, bottom=2cm, left=3cm, right=2cm]{geometry}
 \RequirePackage{fix-cm}
 \RequirePackage{color}
+% Workaround: duplicated command RequirePackage xcolor below.
+% Needs review.
+  \RequirePackage[usenames, dvipsnames, table]{xcolor}
+\RequirePackage{ufbacover}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% GENERAL PURPOSE MACROS
@@ -141,6 +147,8 @@
 \gdef\@mscqualifying{Qualifica\c{c}\~{a}o de Mestrado}
 \gdef\@phdproposal{Qualifica\c{c}\~{a}o de Doutorado}
 \gdef\@phdthesis{Tese de Doutorado}
+\gdef\@mastersdissertationacro{MSC}
+\gdef\@phdthesisacro{DSC}
 \gdef\@bachelordegree{Bacharel}
 \gdef\@mastersdegree{Mestre}
 \gdef\@phddegree{Doutor}
@@ -159,6 +167,7 @@ grau de \@degree\ em \@majorfield.}
 \if\@language0
   \gdef\@notdefined{N\~{A}O DEFINIDO}
   \gdef\acknowledgementsname{Agradecimentos}
+  \gdef\abbreviationsname{Lista de Siglas}
   \gdef\@axiomname{Axioma}
   \gdef\@conjecturename{Conjectura}
   \gdef\@defname{Defini\c{c}\~{a}o}
@@ -185,6 +194,7 @@ grau de \@degree\ em \@majorfield.}
 \else\if\@language1
   \gdef\@notdefined{UNDEFINED}
   \gdef\acknowledgementsname{Acknowledgements}
+  \gdef\abbreviationsname{Abbreviations}
   \gdef\@axiomname{Axiom}
   \gdef\@conjecturename{Conjecture}
   \gdef\@defname{Definition}
@@ -297,6 +307,13 @@ grau de \@degree\ em \@majorfield.}
     \@phdthesis
   \fi\fi\fi\fi\fi}
 
+\def\@texttypeacronym{%
+  \if\@degreetype1
+    \@mastersdissertationacro
+  \else\if\@degreetype4
+    \@phdthesisacro
+  \fi\fi}
+
 \def\@degree{%
   \if\@degreetype0
     \@bachelordegree
@@ -338,10 +355,16 @@ grau de \@degree\ em \@majorfield.}
   \gdef\@catalogtype{#1}}
 \def\catalogtopics#1{%
   \gdef\@catalogtopics{#1}}
+\let\@showcatalogcdd=0
 \def\catalogcdd#1{%
+  \let\@showcatalogcdd=1%
   \gdef\@catalogcdd{#1}}
 \def\catalogcdu#1{%
   \gdef\@catalogcdu{#1}}
+\def\@catalogcdu{\@notdefined}
+\def\catalogcutter#1{%
+  \gdef\@catalogcutter{#1}}
+\def\@catalogcutter{\@notdefined}
 
 \def\catalogingsheet{%
   \newpage
@@ -353,7 +376,11 @@ grau de \@degree\ em \@majorfield.}
     Sistema de Bibliotecas - UFBA
 
     \framebox[\textwidth][c]{
-      \hspace{1.75em}
+      \hspace{0.0125\textwidth}
+      \begin{minipage}[t]{0.1\textwidth}
+        \vspace{1em}
+        \@catalogcutter
+      \end{minipage}% no par
       \begin{minipage}[t]{0.85\textwidth}
         \vspace{1em}
         \@authorcitationname.
@@ -386,12 +413,15 @@ grau de \@degree\ em \@majorfield.}
         \fi
         \par
         \vspace{1.5em}
-        \hspace{8cm}CDD -- \@catalogcdd
-        \advance\parskip by 0.25em
-        \par
-        \hspace{8cm}CDU -- \@catalogcdu
+        \if\@showcatalogcdd1
+            \hfill CDD -- \@catalogcdd
+            \advance\parskip by 0.25em
+            \par
+        \fi
+        \hfill CDU -- \@catalogcdu
         \vspace{1.5em}
-      \end{minipage}
+      \end{minipage}%
+      \hspace{0.065\textwidth}
     }
   \end{center}
 }
@@ -400,48 +430,61 @@ grau de \@degree\ em \@majorfield.}
 %% Termo de aprovacao
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\def\approvalsheet#1#2{%
+\newcommand{\approvalsheet}[2]{%
   \newpage
   \thispagestyle{empty}
-  \begin{center}
-    {\sf\large \textbf{TERMO DE APROVA\c{C}\~{A}O}}
+  \ifx\@approvaldocument\@empty% default approval sheet
+      \begin{center}
+        {\sf\large \textbf{TERMO DE APROVA\c{C}\~{A}O}}
 
-    \vspace{2em}
-    {\sf\large\textbf{\MakeUppercase{\@author}}}
+        \vspace{2em}
+        {\sf\large\textbf{\MakeUppercase{\@author}}}
 
-    \vspace{3em}
-    \begin{minipage}{0.7\textwidth}
-      \centering
-      \sf\large\textbf{\MakeUppercase{\@title}}
-    \end{minipage}
+        \vspace{2em}
+        \begin{minipage}{0.7\textwidth}
+          \centering
+          \sf\large\textbf{\MakeUppercase{\@title}}
+        \end{minipage}
 
-    \vspace{2em}
-    \begin{flushright}
-      \begin{minipage}{0.5\textwidth}
-        Esta\@texttype\ foi julgada adequada \`{a} obten\c{c}\~{a}o do t\'{i}tulo de\@degree\
-        em \@majorfield\ e aprovada em sua forma final pelo \@program\ da \@university.
-      \end{minipage}
-    \end{flushright}
+        \vspace{2em}
+        \begin{flushright}
+          \begin{minipage}{0.55\textwidth}
+            Esta\@texttype\ foi julgada adequada \`{a} obten\c{c}\~{a}o do t\'{i}tulo de\@degree\
+            em \@majorfield\ e aprovada em sua forma final pelo \@program\ da \@university.
+          \end{minipage}
+        \end{flushright}
 
-    \vspace{3em}
-    \begin{center}
-      {#1}
-    \end{center}
+        \vspace{1em}
+        \begin{center}
+          {#1}
+        \end{center}
 
-    \begin{minipage}{0.6\textwidth}
-      \centering
-      {#2}
-    \end{minipage}
+        \begin{minipage}{0.6\textwidth}
+          \centering
+          {#2}
+        \end{minipage}
 
-    \vfill
-  \end{center}
+        \vfill
+      \end{center}
+  \else% optional sheet including by PDF
+    \newgeometry{margin=0mm}%
+    \begin{figure}%
+        \resizebox{\paperwidth}{\paperheight}{%
+        \includegraphics[width=\paperwidth]{\@approvaldocument}%
+        }%
+    \end{figure}%
+    \restoregeometry
+  \fi
 }
 \def\comittemember#1#2{%
-  \vspace{2em}
+  \vspace{4em}
   \hrule
 		\vspace{0.25em}
 		{#1}\\{#2}\\
 }
+\let\@approvaldocument\@empty
+\def\approvaldocument#1{%
+  \gdef\@approvaldocument{#1}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%         CLASSIC STYLE            %%%%%%%%%%%%%%%%%%%
@@ -456,6 +499,20 @@ grau de \@degree\ em \@majorfield.}
 \font\quotefont=cmssq8 scaled\magstep1
 \font\quotefonti=cmssqi8 scaled\magstep1
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Cover
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\covertype{\@texttypeacronym}
+\coverdocumenttype{\@texttype}
+\coveryear{\@defenseyear}
+\let\@coverkeywordsorig\coverkeywords
+% Portuguese
+\if\@language0
+  \renewcommand{\coverkeywords}[1]{\@coverkeywordsorig{\keywordsnamePT: #1}}
+% English
+\else\if\@language1
+  \renewcommand{\coverkeywords}[1]{\@coverkeywordsorig{\keywordsnameEN: #1}}
+\fi\fi
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Frontpage
@@ -740,6 +797,12 @@ grau de \@degree\ em \@majorfield.}
 
 \setcounter{tocdepth}{4}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Abbreviations
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\def\abbreviations{%
+  \chapter*{\abbreviationsname}}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Sectioning
@@ -869,10 +932,9 @@ grau de \@degree\ em \@majorfield.}
    \@afterheading
    }
 
-\definecolor{pgcompchapterbgcolor}{rgb}{0.8,0.8,0.8}
 \def\@makexchapterhead#1#2{%
   \begin{flushright}
-    \colorbox{pgcompchapterbgcolor}{
+    \colorbox[rgb]{0.8,0.8,0.8}{
       \begin{minipage}{0.2\textwidth}
         \begin{center}
         \vspace{0.5\baselineskip}
@@ -1473,4 +1535,5 @@ grau de \@degree\ em \@majorfield.}
 \newcommand{\pgref}[1]{\@pagename~\pageref{#1}\xspace}
 
 \fi\fi
+
 
